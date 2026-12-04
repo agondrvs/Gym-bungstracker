@@ -5,28 +5,36 @@
       eigenschaft: wert;
     }
   Ein Punkt vor dem Namen (z.B. .kopf) bedeutet: alle Elemente mit class="kopf".
+
+  Stil: DUNKEL, angelehnt an Apple (iPhone/Mac im Dunkelmodus).
 */
 
 /* ===== FARBEN an einer Stelle sammeln =====
    ":root" = gilt für die ganze Seite.
    "--name" ist eine Variable: einmal festlegen, überall benutzen.
-   Willst du eine Farbe ändern, musst du sie nur hier ändern. */
+   Die Werte sind die Farben, die Apple selbst im Dunkelmodus benutzt. */
 :root {
-  --hintergrund: #f1f4f9;
-  --karte: #ffffff;
-  --text: #1f2937;
-  --text-hell: #6b7280;
-  --hauptfarbe: #1e3a8a;       /* Dunkelblau für den Kopfbereich */
+  /* Flächen: von ganz dunkel (Hintergrund) zu etwas heller (Karten).
+     Je "höher" eine Fläche liegt, desto heller ist sie – so entsteht Tiefe. */
+  --hintergrund: #000000;           /* reines Schwarz, wie bei Apple */
+  --flaeche: #1c1c1e;               /* Kästchen */
+  --flaeche-hoch: #2c2c2e;          /* Tickets (liegen "auf" den Kästchen) */
+  --flaeche-hover: #3a3a3c;         /* Ticket, wenn die Maus darüber ist */
 
-  --farbe-bearbeitung: #2563eb; /* Blau   */
-  --farbe-zurueck: #d97706;     /* Orange */
-  --farbe-erledigt: #16a34a;    /* Grün   */
+  /* Schrift: Weiß und abgestuftes, halb-durchsichtiges Grau */
+  --text: #f5f5f7;
+  --text-zweit: rgba(235, 235, 245, 0.6);   /* weniger wichtiger Text */
+  --text-dritt: rgba(235, 235, 245, 0.3);   /* ganz unwichtiger Text */
 
-  /* ===== BEWEGUNGS-KURVEN (Easing) =====
-     Eine "Kurve" bestimmt, WIE sich etwas bewegt:
-     schnell starten und sanft abbremsen fühlt sich am natürlichsten an.
-     Die eingebauten Kurven des Browsers sind dafür zu schwach,
-     darum benutzen wir eine eigene, kräftigere Kurve. */
+  /* Haarfeine Linie (fast unsichtbar) für Kanten */
+  --linie: rgba(255, 255, 255, 0.08);
+
+  /* Apples Systemfarben im Dunkelmodus */
+  --farbe-bearbeitung: #0a84ff; /* Blau   */
+  --farbe-zurueck: #ff9f0a;     /* Orange */
+  --farbe-erledigt: #30d158;    /* Grün   */
+
+  /* Bewegungs-Kurve: schnell starten, sanft abbremsen */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -37,70 +45,95 @@
 
 /* Die ganze Seite */
 body {
-  margin: 0;                              /* kein weißer Rand außen */
-  font-family: system-ui, Arial, sans-serif; /* Schriftart */
-  background: var(--hintergrund);         /* var(...) = Variable von oben benutzen */
+  margin: 0;
+  /* Apple-Schrift: "-apple-system" ist die Systemschrift von Apple (SF Pro).
+     Auf Windows/Android wird automatisch die dortige Systemschrift genommen. */
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  line-height: 1.4;
+  background: var(--hintergrund);
   color: var(--text);
-  -webkit-font-smoothing: antialiased;    /* Schrift wirkt auf dem Mac feiner */
+  -webkit-font-smoothing: antialiased;    /* Schrift wirkt feiner */
 }
 
-/* ===== KOPFBEREICH ===== */
+/* ===== KOPFBEREICH (Milchglas-Leiste) =====
+   "sticky" + "top: 0" = bleibt beim Scrollen oben kleben.
+   "backdrop-filter: blur" = macht alles UNTER der Leiste unscharf,
+   wie Milchglas. Dazu ist der Hintergrund nur halb deckend (0.72). */
 .kopf {
-  background: var(--hauptfarbe);
-  color: white;
-  padding: 32px 24px;   /* Innenabstand: oben/unten 32, links/rechts 24 Pixel */
-  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;                      /* liegt über den Kästchen */
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); /* dasselbe für Safari */
+  border-bottom: 1px solid var(--linie);
 }
 
+/* Der Inhalt der Leiste ist genauso breit wie das Board darunter,
+   damit die Überschrift genau über dem ersten Kästchen beginnt. */
+.kopf-inhalt {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 18px;
+}
+
+/* Große Überschrift links – wie die "großen Titel" in iPhone-Apps.
+   letter-spacing negativ = Buchstaben rücken enger zusammen.
+   Große Schrift sieht sonst zu "auseinandergezogen" aus. */
 .kopf h1 {
   margin: 0;
-  font-size: 2.2rem;    /* rem = Größe relativ zur normalen Schriftgröße */
-  letter-spacing: 1px;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
+/* Auf schmalen Bildschirmen (Handy, unter 600 Pixel breit):
+   Titel etwas kleiner, damit die Leiste nicht zu viel Platz wegnimmt. */
+@media (max-width: 600px) {
+  .kopf-inhalt { padding: 20px 16px 14px; }
+  .kopf h1 { font-size: 2rem; }
+  .board { padding: 16px; gap: 16px; }
+}
+
+/* Kleine Zeile über dem Titel */
 .untertitel {
-  margin: 8px 0 0;
-  opacity: 0.8;         /* etwas durchsichtig = wirkt heller */
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;        /* GROSSBUCHSTABEN */
+  letter-spacing: 0.06em;           /* kleine Schrift: etwas weiter auseinander */
+  color: var(--text-zweit);
 }
 
 /* ===== DAS BOARD (Bereich mit den Kästchen) =====
    "grid" ordnet die Kästchen in Spalten nebeneinander an.
-   repeat(auto-fit, minmax(280px, 1fr)) heißt:
-   "So viele Spalten wie Platz haben, jede mindestens 280px breit".
-   Auf dem Handy rutschen die Kästchen dadurch automatisch untereinander. */
+   Auf dem Handy rutschen sie automatisch untereinander. */
 .board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;                 /* Abstand zwischen den Kästchen */
+  gap: 20px;
   padding: 24px;
-  max-width: 1200px;         /* nicht breiter als 1200px ... */
-  margin: 0 auto;            /* ... und in der Mitte der Seite */
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: start;   /* jedes Kästchen nur so hoch wie sein Inhalt */
 }
 
 /* ===== EIN KÄSTCHEN (Spalte) ===== */
 .spalte {
-  background: var(--karte);
-  border-radius: 12px;                       /* runde Ecken */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* leichter Schatten */
-  border-top: 6px solid gray;                /* farbiger Streifen oben */
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 20px;              /* Apple mag große, weiche Rundungen */
   padding: 16px;
 
-  /* Beim Laden der Seite gleiten die Kästchen kurz von unten herein.
-     "einblenden" ist der Name der Bewegung (steht weiter unten).
-     300ms = 0,3 Sekunden. "backwards" = vor dem Start unsichtbar bleiben. */
+  /* Beim Laden gleiten die Kästchen kurz von unten herein */
   animation: einblenden 300ms var(--ease-out) backwards;
 }
 
-/* Die Kästchen erscheinen nicht alle gleichzeitig, sondern kurz
-   nacheinander ("gestaffelt"). Das wirkt ruhiger und natürlicher.
-   nth-child(2) = das zweite Kästchen, usw. */
+/* Gestaffelt: die Kästchen erscheinen kurz nacheinander */
 .spalte:nth-child(2) { animation-delay: 60ms; }
 .spalte:nth-child(3) { animation-delay: 100ms; }
 
-/* Die Bewegung selbst: von "leicht tiefer und unsichtbar"
-   zur normalen Position. Nur 8 Pixel – dezent, nicht verspielt.
-   Wichtig: Wir bewegen nur "transform" und "opacity",
-   das kann der Browser besonders flüssig darstellen. */
 @keyframes einblenden {
   from {
     opacity: 0;
@@ -108,116 +141,147 @@ body {
   }
 }
 
-/* Jedes Kästchen bekommt seine eigene Streifenfarbe */
-.spalte-bearbeitung   { border-top-color: var(--farbe-bearbeitung); }
-.spalte-zurueckgestellt { border-top-color: var(--farbe-zurueck); }
-.spalte-erledigt      { border-top-color: var(--farbe-erledigt); }
+/* Jedes Kästchen merkt sich "seine" Farbe in einer Variable (--farbe).
+   Alles darin (Punkt, Zahl) benutzt dann automatisch diese Farbe. */
+.spalte-bearbeitung     { --farbe: var(--farbe-bearbeitung); }
+.spalte-zurueckgestellt { --farbe: var(--farbe-zurueck); }
+.spalte-erledigt        { --farbe: var(--farbe-erledigt); }
 
 /* Überschrift + Zahl in einer Zeile, links und rechts verteilt */
 .spalte-kopf {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  padding: 2px 4px 14px;
 }
 
+/* Überschrift mit kleinem farbigen Punkt davor.
+   "::before" = ein Extra-Element, das nur per CSS entsteht (kein HTML nötig). */
 .spalte-kopf h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.spalte-kopf h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;               /* 50% = Kreis */
+  background: var(--farbe);
 }
 
-/* Die runde Zahl (Anzahl der Tickets) */
+/* Die Zahl: farbige Schrift auf leicht eingefärbtem Hintergrund.
+   color-mix mischt die Farbe mit "durchsichtig" → nur 18% Farbe. */
 .anzahl {
-  color: white;
-  font-weight: bold;
-  border-radius: 999px;   /* sehr runde Ecken = Kreis/Pille */
+  color: var(--farbe);
+  background: color-mix(in srgb, var(--farbe) 18%, transparent);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 999px;             /* Pillen-Form */
   padding: 2px 10px;
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums; /* alle Ziffern gleich breit: die Pille "springt" nicht, wenn sich die Zahl ändert */
+  font-variant-numeric: tabular-nums;   /* Ziffern gleich breit */
 }
-.spalte-bearbeitung .anzahl     { background: var(--farbe-bearbeitung); }
-.spalte-zurueckgestellt .anzahl { background: var(--farbe-zurueck); }
-.spalte-erledigt .anzahl        { background: var(--farbe-erledigt); }
 
 /* Liste der Tickets untereinander */
 .ticket-liste {
   display: flex;
-  flex-direction: column;  /* untereinander statt nebeneinander */
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* ===== EIN TICKET (kleine Karte im Kästchen) ===== */
 .ticket {
-  background: var(--hintergrund);
-  border: 1px solid transparent;   /* unsichtbarer Rand, wird beim Darüberfahren sichtbar */
-  border-radius: 8px;
-  padding: 12px;
-
-  /* "transition" = Änderungen nicht schlagartig, sondern weich.
-     Wir nennen genau die Eigenschaften, die sich ändern sollen
-     (nicht "all"), und halten es kurz: 150ms. */
-  transition: background-color 150ms ease, border-color 150ms ease;
+  background: var(--flaeche-hoch);
+  border-radius: 14px;
+  padding: 14px;
+  /* Weicher Farbwechsel beim Darüberfahren (nur diese eine Eigenschaft) */
+  transition: background-color 150ms ease;
 }
 
-/* Wenn die Maus über einem Ticket ist (:hover), wird es heller.
-   Die Klammer @media (hover: hover) ... bedeutet:
-   "Nur auf Geräten mit echter Maus." Auf dem Handy gibt es keine Maus –
-   dort würde der Effekt sonst nach dem Antippen "hängen bleiben". */
+/* Hover nur auf Geräten mit echter Maus (am Handy würde es "hängen bleiben") */
 @media (hover: hover) and (pointer: fine) {
   .ticket:hover {
-    background: var(--karte);
-    border-color: #dbe1ea;
+    background: var(--flaeche-hover);
   }
 }
 
-/* Ticket-Nummer, z.B. "PEP-101" */
+/* Ticket-Nummer, z.B. "PEP-101" – klein und dezent */
 .ticket-nummer {
-  font-size: 0.8rem;
-  color: var(--text-hell);
-  font-weight: bold;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-dritt);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .ticket-titel {
-  margin: 4px 0 8px;
+  margin: 4px 0 6px;
+  font-size: 0.95rem;
   font-weight: 600;
-  text-wrap: pretty;   /* verhindert, dass ein einzelnes Wort allein in der letzten Zeile steht */
+  letter-spacing: -0.01em;
+  text-wrap: pretty;   /* kein einzelnes Wort allein in der letzten Zeile */
 }
 
 .ticket-info {
   font-size: 0.85rem;
-  color: var(--text-hell);
+  color: var(--text-zweit);
 }
 
-/* Hinweis "Zurückgestellt bis ..." in Orange */
+/* "Zurückgestellt bis ..." als kleines oranges Schildchen */
 .ticket-datum {
   display: inline-block;
-  margin-top: 6px;
-  font-size: 0.85rem;
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--farbe-zurueck);
+  background: color-mix(in srgb, var(--farbe-zurueck) 16%, transparent);
 }
 
 /* Text, der erscheint, wenn ein Kästchen leer ist */
 .leer {
-  color: var(--text-hell);
-  font-style: italic;
+  color: var(--text-dritt);
   text-align: center;
-  padding: 12px 0;
+  padding: 16px 0;
+  font-size: 0.9rem;
 }
 
-/* ===== RÜCKSICHT AUF EINSTELLUNGEN =====
-   Manche Menschen bekommen von Bewegungen auf dem Bildschirm
-   Kopfschmerzen oder Schwindel und schalten das am Handy/PC ab
-   ("Bewegung reduzieren"). Dann blenden wir die Kästchen
-   nur sanft ein, ohne sie zu verschieben. */
+/* ===== RÜCKSICHT AUF EINSTELLUNGEN DES GERÄTS ===== */
+
+/* 1) "Bewegung reduzieren" ist eingeschaltet:
+      Kästchen nur sanft einblenden, nicht verschieben. */
 @media (prefers-reduced-motion: reduce) {
   .spalte {
     animation-name: nur-einblenden;
   }
 }
-
 @keyframes nur-einblenden {
   from {
     opacity: 0;
+  }
+}
+
+/* 2) "Transparenz reduzieren" ist eingeschaltet:
+      Kopfleiste ganz dunkel statt Milchglas. */
+@media (prefers-reduced-transparency: reduce) {
+  .kopf {
+    background: var(--hintergrund);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* 3) "Kontrast erhöhen" ist eingeschaltet:
+      Kanten deutlicher, grauer Text heller. */
+@media (prefers-contrast: more) {
+  :root {
+    --linie: rgba(255, 255, 255, 0.35);
+    --text-zweit: rgba(235, 235, 245, 0.85);
+    --text-dritt: rgba(235, 235, 245, 0.7);
   }
 }

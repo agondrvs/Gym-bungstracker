@@ -13,15 +13,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Text, der oben im Browser-Tab steht -->
   <title>Autoformular PEP</title>
+  <!-- Sagt dem Browser: diese Seite ist dunkel (z.B. dunkle Scrollbalken) -->
+  <meta name="color-scheme" content="dark">
+  <!-- Farbe der Browser-Leiste auf dem Handy -->
+  <meta name="theme-color" content="#000000">
   <!-- Hier wird die Design-Datei eingebunden -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- ===== KOPFBEREICH (ganz oben) ===== -->
+  <!-- Die Kopfleiste bleibt beim Scrollen oben stehen und ist leicht
+       durchsichtig (wie Milchglas). "kopf-inhalt" hält den Text
+       in derselben Breite wie die Kästchen darunter. -->
   <header class="kopf">
-    <h1>Autoformular PEP</h1>
-    <p class="untertitel">Übersicht über alle Tickets</p>
+    <div class="kopf-inhalt">
+      <p class="untertitel">Übersicht über alle Tickets</p>
+      <h1>Autoformular PEP</h1>
+    </div>
   </header>
 
   <!-- ===== HAUPTBEREICH mit den drei Kästchen ===== -->
