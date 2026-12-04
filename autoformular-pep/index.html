@@ -67,6 +67,39 @@
 
   </main>
 
+  <!-- ===== BEARBEITEN-FENSTER =====
+       <dialog> ist ein eingebautes HTML-Element für Fenster,
+       die ÜBER der Seite erscheinen. Es ist zuerst unsichtbar
+       und wird von app.js geöffnet, wenn man auf ein Ticket klickt. -->
+  <dialog class="dialog" id="bearbeiten-dialog">
+    <form id="bearbeiten-formular">
+      <!-- Ticket-Nummer, wird von app.js eingetragen -->
+      <p class="dialog-nummer" id="dialog-nummer"></p>
+      <h2>Ticket bearbeiten</h2>
+
+      <!-- <label> = Beschriftung, <input> = Eingabefeld.
+           "required" = darf nicht leer bleiben. -->
+      <label class="feld">
+        <span>Titel</span>
+        <input type="text" id="feld-titel" required>
+      </label>
+
+      <label class="feld">
+        <span>Bearbeiter</span>
+        <input type="text" id="feld-person" required>
+      </label>
+
+      <p class="dialog-hinweis">Beim Speichern wird das Ticket automatisch auf „Erledigt“ gesetzt.</p>
+
+      <div class="dialog-knoepfe">
+        <!-- type="button" = macht nichts von allein, app.js kümmert sich darum -->
+        <button type="button" class="knopf knopf-zweit" id="knopf-abbrechen">Abbrechen</button>
+        <!-- type="submit" = schickt das Formular ab (also: Speichern) -->
+        <button type="submit" class="knopf knopf-haupt">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Hier wird die Programm-Datei eingebunden (immer ganz unten,
        damit das Gerüst oben schon fertig geladen ist) -->
   <script src="app.js"></script>

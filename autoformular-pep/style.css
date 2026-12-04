@@ -34,8 +34,12 @@
   --farbe-zurueck: #ff9f0a;     /* Orange */
   --farbe-erledigt: #30d158;    /* Grün   */
 
-  /* Bewegungs-Kurve: schnell starten, sanft abbremsen */
+  /* Bewegungs-Kurven:
+     ease-out    = schnell starten, sanft abbremsen (für Dinge, die erscheinen)
+     ease-in-out = sanft starten UND sanft abbremsen (für Dinge, die sich
+                   von A nach B bewegen, z.B. das Ticket, das umzieht) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* Sorgt dafür, dass Breiten einfacher zu berechnen sind (Standard-Trick) */
@@ -139,6 +143,13 @@ body {
 .spalte-zurueckgestellt { --farbe: var(--farbe-zurueck); }
 .spalte-erledigt        { --farbe: var(--farbe-erledigt); }
 
+/* Namen für die Umzugs-Animation: So weiß der Browser, dass die Kästchen
+   beim Umzug eines Tickets ihre Größe weich ändern sollen
+   (eins wird kürzer, eins länger), statt zu springen. */
+.spalte-bearbeitung     { view-transition-name: spalte-bearbeitung; }
+.spalte-zurueckgestellt { view-transition-name: spalte-zurueckgestellt; }
+.spalte-erledigt        { view-transition-name: spalte-erledigt; }
+
 /* Überschrift + Zahl in einer Zeile, links und rechts verteilt */
 .spalte-kopf {
   display: flex;
@@ -187,11 +198,33 @@ body {
 
 /* ===== EIN TICKET (kleine Karte im Kästchen) ===== */
 .ticket {
+  /* Die Karte ist ein Knopf (<button>). Knöpfe haben vom Browser
+     ein eigenes Aussehen – das schalten wir hier ab: */
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;          /* gleiche Schrift wie der Rest der Seite */
+  color: inherit;
+  border: none;
+  cursor: pointer;        /* Mauszeiger wird zur Hand = "anklickbar" */
+
   background: var(--flaeche-hoch);
   border-radius: 14px;
   padding: 14px;
-  /* Weicher Farbwechsel beim Darüberfahren (nur diese eine Eigenschaft) */
-  transition: background-color 150ms ease;
+  /* Weicher Wechsel bei Farbe (Hover) und Größe (Drücken) */
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+/* Beim Drücken wird die Karte ganz leicht kleiner.
+   So spürt man: "Der Klick ist angekommen." */
+.ticket:active {
+  transform: scale(0.98);
+}
+
+/* Sichtbarer Rahmen, wenn man mit der Tastatur (Tab-Taste) auf eine Karte springt */
+.ticket:focus-visible {
+  outline: 2px solid var(--farbe-bearbeitung);
+  outline-offset: 2px;
 }
 
 /* Hover nur auf Geräten mit echter Maus (am Handy würde es "hängen bleiben") */
@@ -203,6 +236,7 @@ body {
 
 /* Ticket-Nummer, z.B. "PEP-101" – klein und dezent */
 .ticket-nummer {
+  display: block;   /* <span> steht normal in einer Zeile – so bekommt jede Angabe ihre eigene Zeile */
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-dritt);
@@ -211,6 +245,7 @@ body {
 }
 
 .ticket-titel {
+  display: block;
   margin: 4px 0 6px;
   font-size: 0.95rem;
   font-weight: 600;
@@ -219,6 +254,7 @@ body {
 }
 
 .ticket-info {
+  display: block;
   font-size: 0.85rem;
   color: var(--text-zweit);
 }
@@ -243,6 +279,181 @@ body {
   font-size: 0.9rem;
 }
 
+/* ===== DIE UMZUGS-ANIMATION =====
+   Diese Regeln stellen ein, WIE das Ticket ins Kästchen "Erledigt" gleitet.
+   "::view-transition-group(*)" = gilt für alles, was dabei umzieht.
+   300ms = 0,3 Sekunden, mit der sanften ease-in-out-Kurve.
+   (Ein- und ausschalten kannst du die Animation oben in app.js.) */
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* "view-transition-class" = eine Gruppe für die Animation.
+   Alle Tickets gehören zur Gruppe "ticket", alle Kästchen zur Gruppe "spalte".
+   So kann man unten Regeln für alle Tickets oder alle Kästchen auf einmal schreiben. */
+.ticket { view-transition-class: ticket; }
+.spalte { view-transition-class: spalte; }
+
+/* Tickets fliegen ÜBER die Kästchen hinweg, nicht dahinter.
+   z-index = "Stapel-Reihenfolge": höhere Zahl liegt weiter oben. */
+::view-transition-group(.ticket) {
+  z-index: 1;
+}
+
+/* Das Ticket, das gerade umzieht, liegt noch weiter oben (2)
+   als alle anderen Tickets (1). */
+.ticket.zuletzt-bearbeitet { view-transition-class: fliegt; }
+::view-transition-group(.fliegt) {
+  z-index: 2;
+}
+
+/* Kästchen ändern beim Umzug ihre Höhe. Damit dabei kein blasser
+   "Geister-Rahmen" entsteht, zeigen wir nur das neue Bild des Kästchens
+   und schneiden alles ab, was über den Rand hinausragt (overflow: clip). */
+::view-transition-group(.spalte) {
+  overflow: clip;
+  border-radius: 20px;
+}
+::view-transition-old(.spalte) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(.spalte) {
+  animation: none;
+}
+
+/* ===== BEARBEITEN-FENSTER (Dialog) ===== */
+.dialog {
+  width: min(420px, calc(100% - 32px));  /* höchstens 420px, auf dem Handy mit Rand */
+  padding: 24px;
+  background: var(--flaeche);
+  color: var(--text);
+  border: 1px solid var(--linie);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);   /* tiefer Schatten = schwebt über der Seite */
+
+  /* Erscheinen: kurz von etwas kleiner + durchsichtig zur normalen Größe.
+     Nie von ganz klein (0) – nichts in der echten Welt erscheint aus dem Nichts. */
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+/* @starting-style = "So sieht das Fenster im allerersten Moment aus,
+   bevor es erscheint". Von dort aus gleitet es in den normalen Zustand. */
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* "::backdrop" = die Fläche HINTER dem Fenster. Sie dunkelt die Seite ab
+   und macht sie unscharf, damit man sich aufs Fenster konzentriert. */
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.dialog h2 {
+  margin: 0 0 20px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dialog-nummer {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-dritt);
+}
+
+/* Ein Eingabefeld mit Beschriftung darüber */
+.feld {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.feld span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  color: var(--text-zweit);
+}
+
+.feld input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 1rem;        /* mind. 16px: sonst zoomt das iPhone beim Antippen hinein */
+  color: var(--text);
+  background: var(--flaeche-hoch);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+}
+
+/* Rahmen, wenn man gerade in ein Feld tippt */
+.feld input:focus {
+  outline: 2px solid var(--farbe-bearbeitung);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+.dialog-hinweis {
+  margin: 4px 0 20px;
+  font-size: 0.85rem;
+  color: var(--text-zweit);
+}
+
+/* Knöpfe nebeneinander, rechts ausgerichtet */
+.dialog-knoepfe {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ===== KNÖPFE ===== */
+.knopf {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), filter 150ms ease;
+}
+
+/* Beim Drücken leicht kleiner = sofortige Rückmeldung */
+.knopf:active {
+  transform: scale(0.97);
+}
+
+/* Haupt-Knopf (Speichern): Apple-Blau */
+.knopf-haupt {
+  background: var(--farbe-bearbeitung);
+  color: white;
+}
+
+/* Zweit-Knopf (Abbrechen): dezent grau */
+.knopf-zweit {
+  background: var(--flaeche-hoch);
+  color: var(--text);
+}
+
+/* Bei Maus darüber etwas heller (nur auf Geräten mit echter Maus) */
+@media (hover: hover) and (pointer: fine) {
+  .knopf:hover {
+    filter: brightness(1.15);
+  }
+}
+
+.knopf:focus-visible {
+  outline: 2px solid var(--farbe-bearbeitung);
+  outline-offset: 2px;
+}
+
 /* ===== RÜCKSICHT AUF EINSTELLUNGEN DES GERÄTS ===== */
 
 /* 1) "Bewegung reduzieren" ist eingeschaltet:
@@ -250,6 +461,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .spalte {
     animation-name: nur-einblenden;
+  }
+  /* Fenster nur einblenden, nicht wachsen lassen */
+  @starting-style {
+    .dialog[open] {
+      transform: none;
+    }
   }
 }
 @keyframes nur-einblenden {
