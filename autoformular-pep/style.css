@@ -21,6 +21,13 @@
   --farbe-bearbeitung: #2563eb; /* Blau   */
   --farbe-zurueck: #d97706;     /* Orange */
   --farbe-erledigt: #16a34a;    /* Grün   */
+
+  /* ===== BEWEGUNGS-KURVEN (Easing) =====
+     Eine "Kurve" bestimmt, WIE sich etwas bewegt:
+     schnell starten und sanft abbremsen fühlt sich am natürlichsten an.
+     Die eingebauten Kurven des Browsers sind dafür zu schwach,
+     darum benutzen wir eine eigene, kräftigere Kurve. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Sorgt dafür, dass Breiten einfacher zu berechnen sind (Standard-Trick) */
@@ -34,6 +41,7 @@ body {
   font-family: system-ui, Arial, sans-serif; /* Schriftart */
   background: var(--hintergrund);         /* var(...) = Variable von oben benutzen */
   color: var(--text);
+  -webkit-font-smoothing: antialiased;    /* Schrift wirkt auf dem Mac feiner */
 }
 
 /* ===== KOPFBEREICH ===== */
@@ -76,6 +84,28 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* leichter Schatten */
   border-top: 6px solid gray;                /* farbiger Streifen oben */
   padding: 16px;
+
+  /* Beim Laden der Seite gleiten die Kästchen kurz von unten herein.
+     "einblenden" ist der Name der Bewegung (steht weiter unten).
+     300ms = 0,3 Sekunden. "backwards" = vor dem Start unsichtbar bleiben. */
+  animation: einblenden 300ms var(--ease-out) backwards;
+}
+
+/* Die Kästchen erscheinen nicht alle gleichzeitig, sondern kurz
+   nacheinander ("gestaffelt"). Das wirkt ruhiger und natürlicher.
+   nth-child(2) = das zweite Kästchen, usw. */
+.spalte:nth-child(2) { animation-delay: 60ms; }
+.spalte:nth-child(3) { animation-delay: 100ms; }
+
+/* Die Bewegung selbst: von "leicht tiefer und unsichtbar"
+   zur normalen Position. Nur 8 Pixel – dezent, nicht verspielt.
+   Wichtig: Wir bewegen nur "transform" und "opacity",
+   das kann der Browser besonders flüssig darstellen. */
+@keyframes einblenden {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* Jedes Kästchen bekommt seine eigene Streifenfarbe */
@@ -103,6 +133,7 @@ body {
   border-radius: 999px;   /* sehr runde Ecken = Kreis/Pille */
   padding: 2px 10px;
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums; /* alle Ziffern gleich breit: die Pille "springt" nicht, wenn sich die Zahl ändert */
 }
 .spalte-bearbeitung .anzahl     { background: var(--farbe-bearbeitung); }
 .spalte-zurueckgestellt .anzahl { background: var(--farbe-zurueck); }
@@ -118,8 +149,25 @@ body {
 /* ===== EIN TICKET (kleine Karte im Kästchen) ===== */
 .ticket {
   background: var(--hintergrund);
+  border: 1px solid transparent;   /* unsichtbarer Rand, wird beim Darüberfahren sichtbar */
   border-radius: 8px;
   padding: 12px;
+
+  /* "transition" = Änderungen nicht schlagartig, sondern weich.
+     Wir nennen genau die Eigenschaften, die sich ändern sollen
+     (nicht "all"), und halten es kurz: 150ms. */
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+/* Wenn die Maus über einem Ticket ist (:hover), wird es heller.
+   Die Klammer @media (hover: hover) ... bedeutet:
+   "Nur auf Geräten mit echter Maus." Auf dem Handy gibt es keine Maus –
+   dort würde der Effekt sonst nach dem Antippen "hängen bleiben". */
+@media (hover: hover) and (pointer: fine) {
+  .ticket:hover {
+    background: var(--karte);
+    border-color: #dbe1ea;
+  }
 }
 
 /* Ticket-Nummer, z.B. "PEP-101" */
@@ -132,6 +180,7 @@ body {
 .ticket-titel {
   margin: 4px 0 8px;
   font-weight: 600;
+  text-wrap: pretty;   /* verhindert, dass ein einzelnes Wort allein in der letzten Zeile steht */
 }
 
 .ticket-info {
@@ -154,4 +203,21 @@ body {
   font-style: italic;
   text-align: center;
   padding: 12px 0;
+}
+
+/* ===== RÜCKSICHT AUF EINSTELLUNGEN =====
+   Manche Menschen bekommen von Bewegungen auf dem Bildschirm
+   Kopfschmerzen oder Schwindel und schalten das am Handy/PC ab
+   ("Bewegung reduzieren"). Dann blenden wir die Kästchen
+   nur sanft ein, ohne sie zu verschieben. */
+@media (prefers-reduced-motion: reduce) {
+  .spalte {
+    animation-name: nur-einblenden;
+  }
+}
+
+@keyframes nur-einblenden {
+  from {
+    opacity: 0;
+  }
 }
