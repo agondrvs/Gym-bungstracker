@@ -1,0 +1,157 @@
+/*
+  style.css = das "Aussehen" der Website.
+  Aufbau einer Regel:
+    WAS-soll-gestaltet-werden {
+      eigenschaft: wert;
+    }
+  Ein Punkt vor dem Namen (z.B. .kopf) bedeutet: alle Elemente mit class="kopf".
+*/
+
+/* ===== FARBEN an einer Stelle sammeln =====
+   ":root" = gilt für die ganze Seite.
+   "--name" ist eine Variable: einmal festlegen, überall benutzen.
+   Willst du eine Farbe ändern, musst du sie nur hier ändern. */
+:root {
+  --hintergrund: #f1f4f9;
+  --karte: #ffffff;
+  --text: #1f2937;
+  --text-hell: #6b7280;
+  --hauptfarbe: #1e3a8a;       /* Dunkelblau für den Kopfbereich */
+
+  --farbe-bearbeitung: #2563eb; /* Blau   */
+  --farbe-zurueck: #d97706;     /* Orange */
+  --farbe-erledigt: #16a34a;    /* Grün   */
+}
+
+/* Sorgt dafür, dass Breiten einfacher zu berechnen sind (Standard-Trick) */
+* {
+  box-sizing: border-box;
+}
+
+/* Die ganze Seite */
+body {
+  margin: 0;                              /* kein weißer Rand außen */
+  font-family: system-ui, Arial, sans-serif; /* Schriftart */
+  background: var(--hintergrund);         /* var(...) = Variable von oben benutzen */
+  color: var(--text);
+}
+
+/* ===== KOPFBEREICH ===== */
+.kopf {
+  background: var(--hauptfarbe);
+  color: white;
+  padding: 32px 24px;   /* Innenabstand: oben/unten 32, links/rechts 24 Pixel */
+  text-align: center;
+}
+
+.kopf h1 {
+  margin: 0;
+  font-size: 2.2rem;    /* rem = Größe relativ zur normalen Schriftgröße */
+  letter-spacing: 1px;
+}
+
+.untertitel {
+  margin: 8px 0 0;
+  opacity: 0.8;         /* etwas durchsichtig = wirkt heller */
+}
+
+/* ===== DAS BOARD (Bereich mit den Kästchen) =====
+   "grid" ordnet die Kästchen in Spalten nebeneinander an.
+   repeat(auto-fit, minmax(280px, 1fr)) heißt:
+   "So viele Spalten wie Platz haben, jede mindestens 280px breit".
+   Auf dem Handy rutschen die Kästchen dadurch automatisch untereinander. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;                 /* Abstand zwischen den Kästchen */
+  padding: 24px;
+  max-width: 1200px;         /* nicht breiter als 1200px ... */
+  margin: 0 auto;            /* ... und in der Mitte der Seite */
+}
+
+/* ===== EIN KÄSTCHEN (Spalte) ===== */
+.spalte {
+  background: var(--karte);
+  border-radius: 12px;                       /* runde Ecken */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* leichter Schatten */
+  border-top: 6px solid gray;                /* farbiger Streifen oben */
+  padding: 16px;
+}
+
+/* Jedes Kästchen bekommt seine eigene Streifenfarbe */
+.spalte-bearbeitung   { border-top-color: var(--farbe-bearbeitung); }
+.spalte-zurueckgestellt { border-top-color: var(--farbe-zurueck); }
+.spalte-erledigt      { border-top-color: var(--farbe-erledigt); }
+
+/* Überschrift + Zahl in einer Zeile, links und rechts verteilt */
+.spalte-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.spalte-kopf h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Die runde Zahl (Anzahl der Tickets) */
+.anzahl {
+  color: white;
+  font-weight: bold;
+  border-radius: 999px;   /* sehr runde Ecken = Kreis/Pille */
+  padding: 2px 10px;
+  font-size: 0.9rem;
+}
+.spalte-bearbeitung .anzahl     { background: var(--farbe-bearbeitung); }
+.spalte-zurueckgestellt .anzahl { background: var(--farbe-zurueck); }
+.spalte-erledigt .anzahl        { background: var(--farbe-erledigt); }
+
+/* Liste der Tickets untereinander */
+.ticket-liste {
+  display: flex;
+  flex-direction: column;  /* untereinander statt nebeneinander */
+  gap: 10px;
+}
+
+/* ===== EIN TICKET (kleine Karte im Kästchen) ===== */
+.ticket {
+  background: var(--hintergrund);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+/* Ticket-Nummer, z.B. "PEP-101" */
+.ticket-nummer {
+  font-size: 0.8rem;
+  color: var(--text-hell);
+  font-weight: bold;
+}
+
+.ticket-titel {
+  margin: 4px 0 8px;
+  font-weight: 600;
+}
+
+.ticket-info {
+  font-size: 0.85rem;
+  color: var(--text-hell);
+}
+
+/* Hinweis "Zurückgestellt bis ..." in Orange */
+.ticket-datum {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--farbe-zurueck);
+}
+
+/* Text, der erscheint, wenn ein Kästchen leer ist */
+.leer {
+  color: var(--text-hell);
+  font-style: italic;
+  text-align: center;
+  padding: 12px 0;
+}

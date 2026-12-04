@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  index.html = das "Gerüst" der Website.
+  Hier steht, WAS auf der Seite ist (Überschrift, Kästchen, Knöpfe).
+  WIE es aussieht, steht in style.css.
+  WAS passiert (z.B. Tickets anzeigen), steht in app.js.
+-->
+<html lang="de">
+<head>
+  <!-- Zeichensatz: damit Umlaute (ä, ö, ü) richtig angezeigt werden -->
+  <meta charset="UTF-8">
+  <!-- Sorgt dafür, dass die Seite auch auf dem Handy richtig groß dargestellt wird -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Text, der oben im Browser-Tab steht -->
+  <title>Autoformular PEP</title>
+  <!-- Hier wird die Design-Datei eingebunden -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== KOPFBEREICH (ganz oben) ===== -->
+  <header class="kopf">
+    <h1>Autoformular PEP</h1>
+    <p class="untertitel">Übersicht über alle Tickets</p>
+  </header>
+
+  <!-- ===== HAUPTBEREICH mit den drei Kästchen ===== -->
+  <main class="board">
+
+    <!-- Kästchen 1: In Bearbeitung -->
+    <section class="spalte spalte-bearbeitung">
+      <div class="spalte-kopf">
+        <h2>In Bearbeitung</h2>
+        <!-- Die Zahl wird später von app.js eingetragen -->
+        <span class="anzahl" id="anzahl-bearbeitung">0</span>
+      </div>
+      <!-- Hier hinein setzt app.js die Ticket-Karten -->
+      <div class="ticket-liste" id="liste-bearbeitung"></div>
+    </section>
+
+    <!-- Kästchen 2: Zurückgestellt -->
+    <section class="spalte spalte-zurueckgestellt">
+      <div class="spalte-kopf">
+        <h2>Zurückgestellt</h2>
+        <span class="anzahl" id="anzahl-zurueckgestellt">0</span>
+      </div>
+      <div class="ticket-liste" id="liste-zurueckgestellt"></div>
+    </section>
+
+    <!-- Kästchen 3: Erledigt -->
+    <section class="spalte spalte-erledigt">
+      <div class="spalte-kopf">
+        <h2>Erledigt</h2>
+        <span class="anzahl" id="anzahl-erledigt">0</span>
+      </div>
+      <div class="ticket-liste" id="liste-erledigt"></div>
+    </section>
+
+  </main>
+
+  <!-- Hier wird die Programm-Datei eingebunden (immer ganz unten,
+       damit das Gerüst oben schon fertig geladen ist) -->
+  <script src="app.js"></script>
+</body>
+</html>
