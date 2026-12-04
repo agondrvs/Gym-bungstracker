@@ -88,14 +88,6 @@ body {
   letter-spacing: -0.025em;
 }
 
-/* Auf schmalen Bildschirmen (Handy, unter 600 Pixel breit):
-   Titel etwas kleiner, damit die Leiste nicht zu viel Platz wegnimmt. */
-@media (max-width: 600px) {
-  .kopf-inhalt { padding: 20px 16px 14px; }
-  .kopf h1 { font-size: 2rem; }
-  .board { padding: 16px; gap: 16px; }
-}
-
 /* Kleine Zeile über dem Titel */
 .untertitel {
   margin: 0 0 4px;
@@ -284,4 +276,14 @@ body {
     --text-zweit: rgba(235, 235, 245, 0.85);
     --text-dritt: rgba(235, 235, 245, 0.7);
   }
+}
+
+/* ===== HANDY (Bildschirm schmaler als 600 Pixel) =====
+   Titel etwas kleiner und weniger Rand, damit mehr Platz bleibt.
+   WICHTIG: Dieser Block steht absichtlich ganz unten.
+   In CSS gewinnt bei gleichen Regeln die, die weiter unten steht. */
+@media (max-width: 600px) {
+  .kopf-inhalt { padding: 20px 16px 14px; }
+  .kopf h1 { font-size: 2rem; }
+  .board { padding: 16px; gap: 16px; }
 }
